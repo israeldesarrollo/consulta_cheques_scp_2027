@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Consulta y Entrega de Cheques - Gobierno del Estado de México</title>
+  <style>
+    :root {
+      --edomex-guinda: #691C32;
+      --edomex-guinda-oscuro: #4e1324;
+      --edomex-dorado: #BC955C;
+      --edomex-dorado-claro: #DDC9A3;
+      --edomex-gris: #F4F5F7;
+      --texto-oscuro: #212529;
+      --borde-suave: #dee2e6;
+      --verde-exito: #198754;
+      --verde-fondo: #d1e7dd;
+      --azul-info: #0d6efd;
+      --amarillo-aviso: #ffc107;
+      --rojo-peligro: #dc3545;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background-color: var(--edomex-gris); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--texto-oscuro); line-height: 1.5; min-height: 100vh; display: flex; flex-direction: column; }
+    .top-bar-edomex { background-color: #ffffff; border-bottom: 3px solid var(--edomex-dorado); padding: 0.65rem 1.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .edomex-identidad { display: flex; align-items: center; gap: 1rem; }
+    .edomex-separador { width: 2px; height: 44px; background-color: var(--edomex-dorado); }
+    .edomex-texto-institucional { display: flex; flex-direction: column; justify-content: center; }
+    .edomex-gob { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; color: var(--edomex-dorado); text-transform: uppercase; line-height: 1.1; }
+    .edomex-estado { font-size: 1.25rem; font-weight: 800; color: var(--edomex-guinda); letter-spacing: 0.02em; line-height: 1.15; }
+    .edomex-lema { font-size: 0.72rem; font-weight: 600; color: #5a5a5a; letter-spacing: 0.06em; text-transform: uppercase; }
+    .navbar { background-color: var(--edomex-guinda); border-bottom: 4px solid var(--edomex-dorado); color: #fff; padding: 0.75rem 1.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; box-shadow: 0 3px 8px rgba(0,0,0,0.14); }
+    .navbar-title { font-size: 1.15rem; font-weight: 700; line-height: 1.2; }
+    .navbar-subtitle { font-size: 0.84rem; color: var(--edomex-dorado-claro); font-weight: 500; }
+    .badge-institucional { background-color: rgba(255,255,255,0.12); border: 1px solid var(--edomex-dorado); color: #fff; padding: 0.35rem 0.85rem; border-radius: 6px; font-weight: 600; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 0.45rem; }
+    .container { max-width: 1400px; width: 100%; margin: 1.5rem auto; padding: 0 1.25rem; flex: 1; }
+    .nav-tabs { display: flex; border-bottom: 2px solid var(--edomex-guinda); margin-bottom: 1.5rem; gap: 0.35rem; }
+    .nav-link { background: #fff; border: 1px solid var(--borde-suave); border-bottom: none; padding: 0.75rem 1.4rem; font-size: 1rem; font-weight: 600; color: var(--edomex-guinda); cursor: pointer; border-radius: 6px 6px 0 0; transition: all 0.2s; }
+    .nav-link:hover { background-color: #f8e9ed; }
+    .nav-link.active { background-color: var(--edomex-guinda); color: #fff; border-color: var(--edomex-guinda); }
+    .card { background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow: hidden; margin-bottom: 1.5rem; border-top: 3px solid var(--edomex-dorado); }
+    .card-header { background: #fff; padding: 1rem 1.5rem; border-bottom: 1px solid var(--borde-suave); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
+    .card-title { font-size: 1.15rem; font-weight: 700; color: var(--edomex-guinda); }
+    .card-body { padding: 1.5rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem; align-items: flex-end; }
+    .col-8 { flex: 1 1 60%; min-width: 260px; }
+    .col-6 { flex: 1 1 48%; min-width: 260px; }
+    .col-4 { flex: 1 1 30%; min-width: 200px; }
+    .form-label { display: block; font-weight: 600; margin-bottom: 0.4rem; font-size: 0.92rem; }
+    .form-control { width: 100%; padding: 0.55rem 0.85rem; font-size: 0.95rem; border: 1px solid #ced4da; border-radius: 6px; outline: none; }
+    .form-control:focus { border-color: var(--edomex-guinda); box-shadow: 0 0 0 3px rgba(105, 28, 50, 0.15); }
+    .form-control-lg { padding: 0.75rem 1rem; font-size: 1.05rem; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; padding: 0.55rem 1rem; font-size: 0.92rem; font-weight: 600; border-radius: 6px; border: 1px solid transparent; cursor: pointer; transition: all 0.2s; }
+    .btn-lg { padding: 0.75rem 1.25rem; font-size: 1.05rem; width: 100%; }
+    .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.82rem; }
+    .btn-edomex { background-color: var(--edomex-guinda); color: #fff; }
+    .btn-edomex:hover { background-color: var(--edomex-guinda-oscuro); }
+    .btn-secondary { background-color: #fff; border-color: #6c757d; color: #495057; }
+    .btn-secondary:hover { background-color: #6c757d; color: #fff; }
+    .btn-warning { background-color: #fff; border-color: var(--amarillo-aviso); color: #664d03; }
+    .btn-warning:hover { background-color: var(--amarillo-aviso); color: #000; }
+    .btn-success { background-color: var(--verde-exito); color: #fff; }
+    .btn-danger { background-color: var(--rojo-peligro); color: #fff; }
+    .btn-primary { background-color: var(--azul-info); color: #fff; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.25rem; }
+    .ms-auto { margin-left: auto; }
+    .badge { display: inline-block; padding: 0.35rem 0.7rem; font-size: 0.85rem; font-weight: 600; border-radius: 5px; color: #fff; }
+    .bg-secondary { background-color: #6c757d; }
+    .bg-success { background-color: var(--verde-exito); }
+    .bg-primary { background-color: var(--azul-info); }
+    .table-responsive { width: 100%; overflow-x: auto; border: 1px solid var(--borde-suave); border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; white-space: nowrap; }
+    thead { background-color: var(--edomex-guinda); color: #fff; }
+    th, td { padding: 0.6rem 0.75rem; border: 1px solid var(--borde-suave); text-align: left; }
+    tbody tr:hover { background-color: #f8f9fa; }
+    .fila-entregada { background-color: var(--verde-fondo) !important; }
+    .text-center { text-align: center; }
+    .text-muted { color: #6c757d; }
+    .alert { padding: 1rem 1.25rem; border-radius: 6px; margin-top: 1rem; font-weight: 500; }
+    .alert-info { background-color: #cff4fc; border: 1px solid #b6effb; color: #055160; margin-top: 0; margin-bottom: 1.25rem; font-size: 0.9rem; }
+    .alert-warning { background-color: #fff3cd; border: 1px solid #ffecb5; color: #664d03; }
+    .alert-danger { background-color: #f8d7da; border: 1px solid #f5c2c7; color: #842029; }
+    .result-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+    .result-card { border: 1px solid var(--borde-suave); border-left: 5px solid var(--edomex-guinda); border-radius: 6px; padding: 1.15rem; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.04); }
+    .result-card h4 { color: var(--edomex-guinda); margin-bottom: 0.35rem; }
+    .result-list { list-style: none; margin: 0.75rem 0; font-size: 0.92rem; }
+    .result-list li { padding: 0.25rem 0; border-bottom: 1px dashed #e9ecef; }
+    .instrucciones-entrega { margin-top: 0.9rem; padding: 0.85rem 1rem; background-color: #fff8e6; border: 1px solid #ffe08a; border-left: 4px solid var(--edomex-dorado); border-radius: 6px; font-size: 0.88rem; color: #4a3800; }
+    .instrucciones-entrega ol { margin-left: 1.25rem; margin-bottom: 0.6rem; }
+    .horario-box { padding-top: 0.45rem; border-top: 1px dashed #e0c26b; font-weight: 600; color: var(--edomex-guinda); }
+    .login-box { max-width: 420px; margin: 1rem auto; padding: 1.75rem; border: 1px solid var(--borde-suave); border-top: 4px solid var(--edomex-guinda); border-radius: 8px; background-color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.06); text-align: center; }
+    .login-box h4 { color: var(--edomex-guinda); margin-bottom: 0.4rem; }
+    .login-box p { color: #6c757d; font-size: 0.9rem; margin-bottom: 1.25rem; }
+    .footer-edomex { background-color: var(--edomex-guinda-oscuro); border-top: 4px solid var(--edomex-dorado); color: #fff; padding: 1.25rem 1.75rem; margin-top: 2.5rem; font-size: 0.85rem; }
+    .footer-content { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+  </style>
+</head>
+<body>
+  <header class="top-bar-edomex">
+    <div class="edomex-identidad">
+      <svg viewBox="0 0 120 140" width="54" height="62" xmlns="http://www.w3.org/2000/svg">
+        <path d="M35 16 Q60 4 85 16 L80 24 Q60 15 40 24 Z" fill="#BC955C" stroke="#691C32" stroke-width="2"/>
+        <path d="M18 24 H102 V76 C102 108 60 130 60 130 C60 130 18 108 18 76 Z" fill="#691C32" stroke="#BC955C" stroke-width="4.5"/>
+        <rect x="26" y="56" width="68" height="14" fill="#FFF"/>
+        <text x="60" y="66" font-size="8.5" font-weight="800" text-anchor="middle" fill="#691C32" font-family="sans-serif">LIBERTAD</text>
+        <text x="60" y="113" font-size="6.5" font-weight="800" text-anchor="middle" fill="#FFF" font-family="sans-serif">TRABAJO Y CULTURA</text>
+      </svg>
+      <div class="edomex-separador"></div>
+      <div class="edomex-texto-institucional">
+        <span class="edomex-gob">Gobierno del</span>
+        <span class="edomex-estado">ESTADO DE MÉXICO</span>
+        <span class="edomex-lema">El Poder de Servir</span>
+      </div>
+    </div>
+    <div style="text-align: right;">
+      <div style="font-size: 0.85rem; font-weight: 700; color: var(--edomex-guinda);">Subdirección de Control de Pagos</div>
+      <div style="font-size: 0.76rem; color: #6c757d;">Dirección General de Personal</div>
+    </div>
+  </header>
+
+  <nav class="navbar">
+    <div>
+      <div class="navbar-title">Sistema de Consulta y Entrega de Cheques</div>
+      <div class="navbar-subtitle">Módulo de consulta de pago de nómina con cheque</div>
+    </div>
+    <div class="badge-institucional">🏛️ EDOMEX | Control de Pagos</div>
+  </nav>
+
+  <div class="container">
+    <div class="nav-tabs" role="tablist">
+      <button type="button" class="nav-link active" id="tab-btn-usuario">👤 Consulta Usuario</button>
+      <button type="button" class="nav-link" id="tab-btn-admin">🔐 Administrador</button>
+    </div>
+
+    <div id="pane-usuario" style="display: block;">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Buscador de Cheques</div></div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-8">
+              <label for="inputBusquedaUsuario" class="form-label">Ingresa tu ID RH o Nombre completo:</label>
+              <input type="text" class="form-control form-control-lg" id="inputBusquedaUsuario" placeholder="Ej. 123456 o JUAN PEREZ LOPEZ">
+            </div>
+            <div class="col-4">
+              <button type="button" class="btn btn-edomex btn-lg" id="btnBuscarUsuario">🔍 Buscar Cheque</button>
+            </div>
+          </div>
+          <div id="resultadoUsuario"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="pane-admin" style="display: none;">
+      <div id="admin-login-container">
+        <div class="login-box">
+          <h4>Acceso Restringido</h4>
+          <p>Ingresa la contraseña para acceder al Panel de Administrador</p>
+          <div style="margin-bottom: 1rem; text-align: left;">
+            <label for="inputPasswordAdmin" class="form-label">Contraseña:</label>
+            <input type="password" class="form-control" id="inputPasswordAdmin" placeholder="••••••••">
+          </div>
+          <button type="button" class="btn btn-edomex" style="width: 100%;" id="btnIngresarAdmin">🔓 Ingresar</button>
+          <div id="errorLoginAdmin"></div>
+        </div>
+      </div>
+
+      <div id="admin-content-container" style="display: none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Panel de Administrador - Carga y Entrega de Cheques</div>
+            <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+              <span id="estadoCarga" class="badge bg-secondary">Estado: Buscando datos_cheques.csv en GitHub...</span>
+              <button type="button" class="btn btn-sm btn-secondary" id="btnCerrarSesionAdmin">🔒 Cerrar Sesión</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="alert alert-info">
+              <strong>Modo GitHub Pages:</strong> El sistema carga automáticamente el archivo <code>datos_cheques.csv</code> guardado en tu repositorio. Si marcas cheques como entregados aquí, descarga el CSV completo actualizado y súbelo a GitHub reemplazando <code>datos_cheques.csv</code>.
+            </div>
+            <div class="row">
+              <div class="col-6">
+                <label for="archivoCSV" class="form-label">Cargar otro archivo CSV local (prueba temporal):</label>
+                <input class="form-control" type="file" id="archivoCSV" accept=".csv">
+              </div>
+              <div class="col-6">
+                <label for="busquedaAdmin" class="form-label">Filtro rápido (ID RH, Nombre o Cheque):</label>
+                <input type="text" class="form-control" id="busquedaAdmin" placeholder="Escribe para filtrar o marcar...">
+              </div>
+            </div>
+            <div class="toolbar">
+              <button type="button" class="btn btn-edomex" id="btnConsultarMarcar">🔍 Consultar y Marcar</button>
+              <button type="button" class="btn btn-secondary" id="btnVerTodos">👁 Ver Todos</button>
+              <button type="button" class="btn btn-warning" id="btnLimpiarVista">🧹 Limpiar Vista</button>
+              <button type="button" class="btn btn-primary" id="btnDescargarBaseCompleta">📥 Descargar CSV Completo (Para GitHub)</button>
+              <button type="button" class="btn btn-success" id="btnDescargarCSV">💾 Descargar CSV (Solo Entregados)</button>
+              <button type="button" class="btn btn-danger ms-auto" id="btnBorrarDatos">🔄 Recargar desde GitHub</button>
+            </div>
+            <div class="table-responsive">
+              <table id="tablaCheques">
+                <thead>
+                  <tr>
+                    <th>Fecha pago</th><th>ID RH</th><th>Nombre</th><th>Tipo pago</th><th>Unidad Adm.</th>
+                    <th>Plaza Int.</th><th>Banco</th><th>Número de Cheque</th><th>Folio/Chq Ant.</th>
+                    <th>Total pago</th><th>Est. Chq</th><th>Estatus</th><th>Entregado</th><th>Fijo</th>
+                    <th class="text-center">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="cuerpoTabla">
+                  <tr><td colspan="15" class="text-center text-muted" style="padding: 2rem;">Cargando registros desde datos_cheques.csv...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer-edomex">
+    <div class="footer-content">
+      <div><strong>Gobierno del Estado de México</strong><br><span style="color: var(--edomex-dorado-claro); font-size: 0.78rem;">Subdirección de Control de Pagos • Toluca, Estado de México</span></div>
+      <div style="color: var(--edomex-dorado-claro); font-size: 0.78rem;">Atención: Lunes a viernes de 9:00 a 18:00 horas</div>
+    </div>
+  </footer>
+
+  <script>
+    const CLAVE_ADMIN = 'ScP2026';
+    const RUTA_CSV_GITHUB = 'datos_cheques.csv';
+    let adminAutenticado = false;
+    let registros = [];
+
+    function normalizarTexto(txt) {
+      return (txt || '').toString().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toUpperCase();
+    }
+
+    function esCancelado(reg) {
+      return normalizarTexto(reg.estatus).includes('CANCELAD') || normalizarTexto(reg.estChq).includes('CANCELAD');
+    }
+
+    function parsearLineaCSV(linea) {
+      const resultado = [];
+      let actual = '', dentroComillas = false;
+      for (let i = 0; i < linea.length; i++) {
+        const char = linea[i];
+        if (char === '"') { dentroComillas = !dentroComillas; }
+        else if (char === ',' && !dentroComillas) { resultado.push(actual.trim()); actual = ''; }
+        else { actual += char; }
+      }
+      resultado.push(actual.trim());
+      return resultado;
+    }
+
+    function procesarContenidoCSV(contenido, origenTexto) {
+      const lineas = contenido.split(/?
+/).filter(l => l.trim() !== '');
+      if (lineas.length < 2) {
+        actualizarEstado('El archivo CSV no tiene registros válidos', 'bg-secondary');
+        return;
+      }
+      registros = [];
+      for (let i = 1; i < lineas.length; i++) {
+        const cols = parsearLineaCSV(lineas[i]);
+        registros.push({
+          fechaPago: cols[0] || '', idRh: cols[1] || '', nombre: cols[2] || '', tipoPago: cols[3] || '',
+          unidadAdm: cols[4] || '', plazaInt: cols[5] || '', banco: cols[6] || '', numCheque: cols[7] || '',
+          folioAnt: cols[8] || '', totalPago: cols[9] || '', estChq: cols[10] || '', estatus: cols[11] || '',
+          entregado: cols[12] || 'NO', fijo: cols[13] || ''
+        });
+      }
+      const activos = registros.filter(r => !esCancelado(r));
+      actualizarEstado(activos.length + ' registros activos (' + origenTexto + ')', 'bg-success');
+      renderizarTabla(activos);
+    }
+
+    async function cargarDesdeGitHub() {
+      try {
+        const resp = await fetch(RUTA_CSV_GITHUB + '?t=' + Date.now());
+        if (!resp.ok) throw new Error('No se encontró datos_cheques.csv');
+        const textoCSV = await resp.text();
+        procesarContenidoCSV(textoCSV, 'GitHub');
+      } catch (err) {
+        actualizarEstado('Sube datos_cheques.csv a tu repositorio de GitHub', 'bg-secondary');
+        document.getElementById('cuerpoTabla').innerHTML = '<tr><td colspan="15" class="text-center text-muted" style="padding: 2rem;">No se encontró <strong>datos_cheques.csv</strong> en el repositorio. Súbelo junto a este index.html en GitHub.</td></tr>';
+      }
+    }
+
+    function activarPestana(pestana) {
+      const isAdm = pestana === 'admin';
+      document.getElementById('tab-btn-usuario').classList.toggle('active', !isAdm);
+      document.getElementById('tab-btn-admin').classList.toggle('active', isAdm);
+      document.getElementById('pane-usuario').style.display = isAdm ? 'none' : 'block';
+      document.getElementById('pane-admin').style.display = isAdm ? 'block' : 'none';
+      if (isAdm) {
+        document.getElementById('admin-login-container').style.display = adminAutenticado ? 'none' : 'block';
+        document.getElementById('admin-content-container').style.display = adminAutenticado ? 'block' : 'none';
+      }
+    }
+
+    function validarAccesoAdmin() {
+      const inputPass = document.getElementById('inputPasswordAdmin');
+      if (inputPass.value === CLAVE_ADMIN) {
+        adminAutenticado = true;
+        inputPass.value = '';
+        document.getElementById('errorLoginAdmin').innerHTML = '';
+        activarPestana('admin');
+      } else {
+        document.getElementById('errorLoginAdmin').innerHTML = '<div class="alert alert-danger" style="margin-top:0.9rem;padding:0.65rem;">Contraseña incorrecta.</div>';
+        inputPass.value = '';
+      }
+    }
+
+    function actualizarEstado(texto, claseBadge) {
+      const badge = document.getElementById('estadoCarga');
+      badge.textContent = 'Estado: ' + texto;
+      badge.className = 'badge ' + claseBadge;
+    }
+
+    function renderizarTabla(lista) {
+      const tbody = document.getElementById('cuerpoTabla');
+      tbody.innerHTML = '';
+      const filtrada = (lista || []).filter(reg => !esCancelado(reg));
+      if (filtrada.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="15" class="text-center text-muted" style="padding: 2rem;">No se encontraron registros para mostrar.</td></tr>';
+        return;
+      }
+      filtrada.forEach(reg => {
+        const indexReal = registros.indexOf(reg);
+        const esEntregado = (reg.entregado || '').toUpperCase() === 'SI' || (reg.fijo || '').toUpperCase() === 'ENTREGADO';
+        const tr = document.createElement('tr');
+        if (esEntregado) tr.classList.add('fila-entregada');
+        tr.innerHTML = `
+          <td>${reg.fechaPago}</td><td><strong>${reg.idRh}</strong></td><td>${reg.nombre}</td><td>${reg.tipoPago}</td>
+          <td>${reg.unidadAdm}</td><td>${reg.plazaInt}</td><td>${reg.banco}</td><td><strong>${reg.numCheque}</strong></td>
+          <td>${reg.folioAnt}</td><td>${reg.totalPago}</td><td>${reg.estChq}</td><td>${reg.estatus}</td>
+          <td><span class="badge ${esEntregado ? 'bg-success' : 'bg-secondary'}">${esEntregado ? 'SI' : 'NO'}</span></td>
+          <td>${reg.fijo}</td>
+          <td class="text-center"><button type="button" class="btn btn-sm ${esEntregado ? 'btn-secondary' : 'btn-success'}" onclick="alternarEntrega(${indexReal})">${esEntregado ? '↩ Desmarcar' : '✔ Entregar'}</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function alternarEntrega(index) {
+      const reg = registros[index];
+      if (!reg) return;
+      const estaba = (reg.entregado || '').toUpperCase() === 'SI';
+      reg.entregado = estaba ? 'NO' : 'SI';
+      reg.fijo = estaba ? '' : 'ENTREGADO';
+      filtrarAdmin();
+    }
+
+    function filtrarAdmin() {
+      const termino = normalizarTexto(document.getElementById('busquedaAdmin').value);
+      if (!termino) return renderizarTabla(registros);
+      renderizarTabla(registros.filter(r =>
+        normalizarTexto(r.idRh).includes(termino) || normalizarTexto(r.nombre).includes(termino) || normalizarTexto(r.numCheque).includes(termino)
+      ));
+    }
+
+    function buscarUsuario() {
+      const contenedor = document.getElementById('resultadoUsuario');
+      const termino = normalizarTexto(document.getElementById('inputBusquedaUsuario').value);
+      if (!termino) { contenedor.innerHTML = '<div class="alert alert-warning">Ingresa tu ID RH o Nombre completo.</div>'; return; }
+      if (registros.length === 0) { contenedor.innerHTML = '<div class="alert alert-warning">No hay registros cargados aún.</div>'; return; }
+      const encontrados = registros.filter(r => !esCancelado(r) && (normalizarTexto(r.idRh) === termino || normalizarTexto(r.nombre).includes(termino)));
+      if (encontrados.length === 0) { contenedor.innerHTML = '<div class="alert alert-danger">No se encontraron cheques disponibles con los datos ingresados.</div>'; return; }
+      let html = '<div class="result-grid">';
+      encontrados.forEach(reg => {
+        const esEntregado = (reg.entregado || '').toUpperCase() === 'SI' || (reg.fijo || '').toUpperCase() === 'ENTREGADO';
+        html += `<div class="result-card"><h4>${reg.nombre}</h4><span class="badge ${esEntregado ? 'bg-secondary' : 'bg-success'}">${esEntregado ? '✔ Cheque Entregado' : '⏳ Disponible para Entrega'}</span>
+          <ul class="result-list"><li><strong>ID RH:</strong> ${reg.idRh}</li><li><strong>Fecha de Pago:</strong> ${reg.fechaPago}</li><li><strong>Número de Cheque:</strong> ${reg.numCheque}</li><li><strong>Banco:</strong> ${reg.banco}</li><li><strong>Tipo de Pago:</strong> ${reg.tipoPago}</li><li><strong>Unidad Administrativa:</strong> ${reg.unidadAdm}</li></ul>
+          ${!esEntregado ? '<div class="instrucciones-entrega"><p><strong>Requisitos:</strong></p><ol><li>Identificación oficial vigente (INE, Pasaporte o Cédula).</li><li>Último talón de pago o credencial institucional.</li></ol><div class="horario-box">Horario: Lunes a viernes de 9:00 a 18:00 hrs.</div></div>' : ''}</div>`;
+      });
+      contenedor.innerHTML = html + '</div>';
+    }
+
+    function generarYDescargarCSV(lista, nombreArchivo) {
+      if (lista.length === 0) { alert('No hay registros para descargar.'); return; }
+      const encabezados = ['Fecha pago,ID RH,Nombre,Tipo pago,Unidad Adm.,Plaza Int.,Banco,Número de Cheque,Folio/Chq Ant.,Total pago,Est. Chq,Estatus,Entregado,Fijo'];
+      const filas = lista.map(r => [r.fechaPago, r.idRh, `"${r.nombre}"`, r.tipoPago, `"${r.unidadAdm}"`, r.plazaInt, r.banco, r.numCheque, r.folioAnt, r.totalPago, r.estChq, r.estatus, r.entregado, r.fijo].join(','));
+      const blob = new Blob(['﻿' + encabezados.concat(filas).join('
+')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = nombreArchivo; a.click(); URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('tab-btn-usuario').addEventListener('click', () => activarPestana('usuario'));
+    document.getElementById('tab-btn-admin').addEventListener('click', () => activarPestana('admin'));
+    document.getElementById('btnIngresarAdmin').addEventListener('click', validarAccesoAdmin);
+    document.getElementById('inputPasswordAdmin').addEventListener('keypress', e => { if (e.key === 'Enter') validarAccesoAdmin(); });
+    document.getElementById('btnCerrarSesionAdmin').addEventListener('click', () => { adminAutenticado = false; activarPestana('admin'); });
+    document.getElementById('archivoCSV').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => procesarContenidoCSV(ev.target.result, 'Local Temporal'); r.readAsText(f, 'UTF-8'); });
+    document.getElementById('busquedaAdmin').addEventListener('input', filtrarAdmin);
+    document.getElementById('btnConsultarMarcar').addEventListener('click', filtrarAdmin);
+    document.getElementById('btnVerTodos').addEventListener('click', () => { document.getElementById('busquedaAdmin').value = ''; renderizarTabla(registros); });
+    document.getElementById('btnLimpiarVista').addEventListener('click', () => { document.getElementById('busquedaAdmin').value = ''; document.getElementById('cuerpoTabla').innerHTML = '<tr><td colspan="15" class="text-center text-muted" style="padding:2rem;">Vista limpia.</td></tr>'; });
+    document.getElementById('btnDescargarBaseCompleta').addEventListener('click', () => generarYDescargarCSV(registros, 'datos_cheques.csv'));
+    document.getElementById('btnDescargarCSV').addEventListener('click', () => generarYDescargarCSV(registros.filter(r => (r.entregado || '').toUpperCase() === 'SI'), 'cheques_entregados_edomex.csv'));
+    document.getElementById('btnBorrarDatos').addEventListener('click', () => { document.getElementById('archivoCSV').value = ''; cargarDesdeGitHub(); });
+    document.getElementById('btnBuscarUsuario').addEventListener('click', buscarUsuario);
+    document.getElementById('inputBusquedaUsuario').addEventListener('keypress', e => { if (e.key === 'Enter') buscarUsuario(); });
+    window.addEventListener('DOMContentLoaded', cargarDesdeGitHub);
+  </script>
+</body>
+</html>
