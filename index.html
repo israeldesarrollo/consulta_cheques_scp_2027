@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Consulta de Cheques - Gobierno del Estado de México</title>
+  <style>
+    :root {
+      --vino-edomex: #9F2241;
+      --vino-oscuro: #691C32;
+      --dorado-edomex: #BC955C;
+      --gris-fondo: #F4F5F7;
+      --texto-oscuro: #222222;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: var(--gris-fondo);
+      color: var(--texto-oscuro);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background-color: #ffffff;
+      border-bottom: 4px solid var(--vino-edomex);
+      padding: 18px 20px;
+      text-align: center;
+    }
+
+    .lema {
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: var(--dorado-edomex);
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    header h1 {
+      margin: 4px 0;
+      color: var(--vino-edomex);
+      font-size: 24px;
+    }
+
+    header p {
+      margin: 3px 0;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .banner {
+      background-color: var(--vino-oscuro);
+      color: white;
+      text-align: center;
+      padding: 10px 15px;
+      font-size: 14px;
+    }
+
+    main {
+      flex: 1;
+      padding: 20px;
+    }
+
+    .contenedor {
+      max-width: 720px;
+      margin: 20px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    .contenedor h3 {
+      margin-top: 0;
+      color: var(--vino-edomex);
+      border-bottom: 2px solid #eee;
+      padding-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+
+    .buscador {
+      display: flex;
+      gap: 10px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 15px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 16px;
+      text-transform: uppercase;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--vino-edomex);
+    }
+
+    button {
+      background-color: var(--vino-edomex);
+      color: white;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 5px;
+      font-size: 15px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background-color: var(--vino-oscuro);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 25px;
+      display: none;
+    }
+
+    th, td {
+      padding: 14px 12px;
+      text-align: center;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    th {
+      background-color: var(--vino-edomex);
+      color: white;
+      font-weight: 600;
+    }
+
+    .badge-disponible {
+      background-color: #d4edda;
+      color: #155724;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 13px;
+      display: inline-block;
+    }
+
+    .badge-entregado {
+      background-color: #e2e3e5;
+      color: #383d41;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 13px;
+      display: inline-block;
+    }
+
+    .mensaje {
+      margin-top: 18px;
+      text-align: center;
+      font-weight: 600;
+      color: var(--vino-edomex);
+    }
+
+    footer {
+      background-color: #ffffff;
+      border-top: 1px solid #ddd;
+      text-align: center;
+      padding: 20px;
+      font-size: 13px;
+      color: #666;
+    }
+
+    .link-admin {
+      display: inline-block;
+      margin-top: 12px;
+      color: #777;
+      text-decoration: none;
+      font-size: 12px;
+    }
+
+    .link-admin:hover {
+      color: var(--vino-edomex);
+      text-decoration: underline;
+    }
+
+    @media (max-width: 550px) {
+      .buscador {
+        flex-direction: column;
+      }
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="lema">LIBERTAD • TRABAJO • CULTURA</div>
+    <h1>Gobierno del ESTADO DE MÉXICO</h1>
+    <p>El Poder de Servir | Dirección General de Personal</p>
+    <p><strong>Subdirección de Control de Pagos</strong></p>
+  </header>
+
+  <div class="banner">
+    🏛 <strong>EDOMEX | Control de Pagos</strong> — Módulo de consulta de pago de nómina con cheque
+  </div>
+
+  <main>
+    <div class="contenedor">
+      <h3>Buscador de Cheques</h3>
+      <label for="inputBusqueda">Ingresa tu Clave de Servidor Público o CURP:</label>
+      <div class="buscador">
+        <input type="text" id="inputBusqueda" placeholder="Escribe tu clave aquí...">
+        <button onclick="buscarCheque()">🔍 Buscar Cheque</button>
+      </div>
+
+      <div id="mensaje" class="mensaje"></div>
+
+      <table id="tablaResultados">
+        <thead>
+          <tr>
+            <th>Clave de Servidor Público</th>
+            <th>Número de Cheque</th>
+            <th>Estatus</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpoTabla"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer>
+    <strong>Gobierno del Estado de México</strong><br>
+    Subdirección de Control de Pagos • Toluca, Estado de México<br>
+    Atención: Lunes a viernes de 9:00 a 18:00 horas<br>
+    <a href="admin.html" class="link-admin">🔐 Acceso Administración</a>
+  </footer>
+
+  <script>
+    const ARCHIVO_CSV = 'datos_cheques.csv';
+
+    async function buscarCheque() {
+      const consulta = document.getElementById('inputBusqueda').value.trim().toUpperCase();
+      const mensaje = document.getElementById('mensaje');
+      const tabla = document.getElementById('tablaResultados');
+      const cuerpo = document.getElementById('cuerpoTabla');
+
+      if (!consulta) {
+        mensaje.textContent = 'Por favor, ingresa tu Clave de Servidor Público.';
+        tabla.style.display = 'none';
+        return;
+      }
+
+      mensaje.textContent = 'Consultando información...';
+      cuerpo.innerHTML = '';
+
+      try {
+        const resp = await fetch(`${ARCHIVO_CSV}?t=${Date.now()}`);
+        if (!resp.ok) throw new Error('No se pudo leer el archivo de datos.');
+
+        const textoCSV = await resp.text();
+        const lineas = textoCSV.split(/\r?\n/).filter(l => l.trim() !== '');
+        
+        if (lineas.length < 2) {
+          mensaje.textContent = 'No hay registros disponibles en este momento.';
+          return;
+        }
+
+        const sep = lineas[0].includes(';') ? ';' : ',';
+        const encabezados = lineas[0].split(sep).map(h => h.trim().toLowerCase());
+
+        const idxClave = encabezados.findIndex(h => h.includes('id rh') || h.includes('clave'));
+        const idxCheque = encabezados.findIndex(h => h.includes('cheque') || h.includes('número'));
+        const idxEntregado = encabezados.findIndex(h => h === 'entregado' || h.includes('estatus'));
+
+        let encontrados = 0;
+
+        for (let i = 1; i < lineas.length; i++) {
+          const cols = lineas[i].split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
+          const clave = (cols[idxClave] || '').toUpperCase();
+
+          if (clave === consulta) {
+            encontrados++;
+            const numCheque = cols[idxCheque] || 'N/A';
+            const valorEstatus = (cols[idxEntregado] || '').toLowerCase();
+
+            const esEntregado = ['si', 'sí', 'entregado', 'true', '1'].includes(valorEstatus);
+            const textoEstado = esEntregado ? 'Entregado' : 'Disponible';
+            const claseEstado = esEntregado ? 'badge-entregado' : 'badge-disponible';
+
+            cuerpo.innerHTML += `
+              <tr>
+                <td><strong>${clave}</strong></td>
+                <td>${numCheque}</td>
+                <td><span class="${claseEstado}">${textoEstado}</span></td>
+              </tr>
+            `;
+          }
+        }
+
+        if (encontrados > 0) {
+          mensaje.textContent = '';
+          tabla.style.display = 'table';
+        } else {
+          tabla.style.display = 'none';
+          mensaje.textContent = 'No se encontraron cheques asociados a la clave ingresada.';
+        }
+
+      } catch (error) {
+        console.error(error);
+        mensaje.textContent = 'Error al consultar los datos. Intenta nuevamente.';
+      }
+    }
+
+    document.getElementById('inputBusqueda').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') buscarCheque();
+    });
+  </script>
+
+</body>
+</html>
