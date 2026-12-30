@@ -251,6 +251,16 @@
   <script>
     const ARCHIVO_CSV = 'datos_cheques.csv';
 
+    // Función para limpiar acentos y espacios al comparar encabezados
+    function normalizarTexto(texto) {
+      return texto
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/^"|"$/g, "")
+        .trim();
+    }
+
     async function buscarCheque() {
       const consulta = document.getElementById('inputBusqueda').value.trim().toUpperCase();
       const mensaje = document.getElementById('mensaje');
@@ -279,11 +289,28 @@
         }
 
         const sep = lineas[0].includes(';') ? ';' : ',';
-        const encabezados = lineas[0].split(sep).map(h => h.trim().toLowerCase());
+        const encabezados = lineas[0].split(sep).map(h => normalizarTexto(h));
 
-        const idxClave = encabezados.findIndex(h => h.includes('id rh') || h.includes('clave'));
-        const idxCheque = encabezados.findIndex(h => h.includes('cheque') || h.includes('número'));
-        const idxEntregado = encabezados.findIndex(h => h === 'entregado' || h.includes('estatus'));
+        // 1. Buscar columna de Clave / ID RH
+        const idxClave = encabezados.findIndex(h => 
+          h === 'id rh' || h === 'clave' || h.includes('clave de servidor') || h.includes('id_rh')
+        );
+
+        // 2. Buscar específicamente Número de Cheque (evitando "banco", "est. chq" o "folio/chq ant")
+        let idxCheque = encabezados.findIndex(h => 
+          h.includes('numero de cheque') || h.includes('num cheque') || h.includes('no. cheque') || h === 'cheque'
+        );
+        // Respaldo si tiene otro nombre parecido pero que no sea banco ni estatus
+        if (idxCheque === -1) {
+          idxCheque = encabezados.findIndex(h => 
+            h.includes('cheque') && !h.includes('banco') && !h.includes('est') && !h.includes('ant')
+          );
+        }
+
+        // 3. Buscar columna de Entregado
+        const idxEntregado = encabezados.findIndex(h => 
+          h === 'entregado' || h === 'estatus'
+        );
 
         let encontrados = 0;
 
@@ -293,10 +320,10 @@
 
           if (clave === consulta) {
             encontrados++;
-            const numCheque = cols[idxCheque] || 'N/A';
-            const valorEstatus = (cols[idxEntregado] || '').toLowerCase();
+            const numCheque = (idxCheque !== -1 && cols[idxCheque]) ? cols[idxCheque] : 'N/A';
+            const valorEstatus = normalizarTexto(cols[idxEntregado] || '');
 
-            const esEntregado = ['si', 'sí', 'entregado', 'true', '1'].includes(valorEstatus);
+            const esEntregado = ['si', 'entregado', 'true', '1'].includes(valorEstatus);
             const textoEstado = esEntregado ? 'Entregado' : 'Disponible';
             const claseEstado = esEntregado ? 'badge-entregado' : 'badge-disponible';
 
