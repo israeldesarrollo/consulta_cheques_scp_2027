@@ -439,7 +439,7 @@
         } else {
           tabla.style.display = 'none';
           cajaRequisitos.style.display = 'none';
-          mensaje.textContent = 'No se encontraron cheques asociados a la clave ingresada, para cualquier aclaración, consultar con su delegación administrativa.';
+         mensaje.innerHTML = '<strong>No se encontraron cheques asociados a la clave ingresada, para cualquier aclaración, consultar con su delegación administrativa.</strong>';
         }
 
       } catch (error) {
